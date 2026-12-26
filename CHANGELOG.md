@@ -8,7 +8,8 @@ All notable changes are documented here. The format follows
 
 ### Added
 - `robustera --version` (and `-V`) prints the installed version, like `robustera version`.
-
+- `medae` (median absolute error) metric for regression, parity-tested against scikit-learn.
+  
 ## [0.1.0] - 2026-12-26
 
 First public release.
