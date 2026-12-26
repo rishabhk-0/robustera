@@ -222,8 +222,10 @@ def risk_coverage(
 def mae(y: np.ndarray, yp: np.ndarray) -> float:
     return float(np.mean(np.abs(y - yp)))
 
+
 def medae(y: np.ndarray, yp: np.ndarray) -> float:
     return float(np.median(np.abs(y - yp)))
+
 
 def rmse(y: np.ndarray, yp: np.ndarray) -> float:
     return float(np.sqrt(np.mean((y - yp) ** 2)))
