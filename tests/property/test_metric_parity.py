@@ -68,6 +68,7 @@ def test_regression_metrics(n, seed):
     y = rng.normal(size=n)
     yp = y + rng.normal(scale=0.5, size=n)
     assert abs(F.mae(y, yp) - M.mean_absolute_error(y, yp)) < TOL
+    assert abs(F.medae(y, yp) - M.median_absolute_error(y, yp)) < TOL
     assert abs(F.rmse(y, yp) - np.sqrt(M.mean_squared_error(y, yp))) < TOL
     assert abs(F.r2(y, yp) - M.r2_score(y, yp)) < TOL
 
