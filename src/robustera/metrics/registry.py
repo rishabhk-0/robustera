@@ -227,6 +227,7 @@ _BUILTIN = [
         description="Area under the risk–coverage curve.",
     ),
     MetricDef("mae", "regression", "lower", _regr(F.mae), best=0.0),
+    MetricDef("medae", "regression", "lower", _regr(F.medae), best=0.0),
     MetricDef("rmse", "regression", "lower", _regr(F.rmse), best=0.0),
     MetricDef("r2", "regression", "higher", _regr(F.r2), best=1.0),
     # Label-free diagnostics (available in unlabelled runs)
