@@ -493,21 +493,65 @@ def open_report(
 
 
 @app.command(rich_help_panel="More")
-def operators() -> None:
+def operators(fmt: str = typer.Option("auto", "--format", "-f", help=FORMAT_HELP)) -> None:
     """List registered scenario operators and their parameters."""
+    from robustera.cli.render import resolve_format
     from robustera.scenarios import OPERATORS, make_operator
 
-    for name in OPERATORS:
-        cls = OPERATORS.get(name)
-        doc = (cls.__doc__ or "").strip().split("\n")[0]
-        try:
-            params = ", ".join(
-                f"{p.name}∈[{p.low},{p.high}]" if p.kind != "categorical" else f"{p.name}∈choices"
-                for p in make_operator(name).params()
+    out_fmt = resolve_format(fmt)
+
+    def go() -> int:
+        rows = []
+        for name in OPERATORS:
+            cls = OPERATORS.get(name)
+            doc = (cls.__doc__ or "").strip().split("\n")[0]
+            try:
+                specs = make_operator(name).params()
+                params = ", ".join(
+                    f"{p.name}∈[{p.low},{p.high}]"
+                    if p.kind != "categorical"
+                    else f"{p.name}∈choices"
+                    for p in specs
+                )
+            except RobusteraError:
+                specs = None
+                params = "(needs config)"
+            rows.append((name, cls, doc, specs, params))
+        if out_fmt == "json":
+            typer.echo(
+                json.dumps(
+                    [
+                        {
+                            "name": name,
+                            "modality": cls.modality,
+                            "label_policy": cls.label_policy,
+                            "parameters": (
+                                None
+                                if specs is None
+                                else [
+                                    {
+                                        "name": p.name,
+                                        "kind": p.kind,
+                                        "low": p.low,
+                                        "high": p.high,
+                                        "choices": list(p.choices) if p.choices else None,
+                                    }
+                                    for p in specs
+                                ]
+                            ),
+                            "description": doc,
+                        }
+                        for name, cls, doc, specs, _params in rows
+                    ],
+                    indent=2,
+                )
             )
-        except RobusteraError:
-            params = "(needs config)"
-        typer.echo(f"{name:<18} [{cls.modality}/{cls.label_policy}] {params}\n    {doc}")
+        else:
+            for name, cls, doc, _specs, params in rows:
+                typer.echo(f"{name:<18} [{cls.modality}/{cls.label_policy}] {params}\n    {doc}")
+        return EXIT_PASS
+
+    raise typer.Exit(_guard(go))
 
 
 @app.command(rich_help_panel="More")

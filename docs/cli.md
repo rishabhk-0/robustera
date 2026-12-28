@@ -85,6 +85,13 @@ bootstrap test, Holm-corrected. Options: `-o, --out`, `--n-scenarios` (default 1
 
 Lists the registered perturbation operators and their parameters.
 
+Takes `--format` (`-f`): with `--format json` it prints a JSON array of objects with
+`name`, `modality`, `label_policy`, `parameters` (each with `name`, `kind`, `low`, `high`
+and `choices`) and `description`, so scripts can discover operators without parsing the
+human-readable list. `parameters` is `null` for operators that need config before their
+parameters can be known. `--format text` prints the human-readable list; `auto` (the
+default) is text on a terminal and JSON when piped, as on the other commands.
+
 ### `robustera schema`
 
 Prints the JSON Schema of `report.json`.

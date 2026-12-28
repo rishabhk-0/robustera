@@ -151,6 +151,50 @@ def test_misc_commands():
     assert runner.invoke(app, ["run"]).exit_code == 2  # usage error
 
 
+def test_operators_format_json():
+    r = runner.invoke(app, ["operators", "--format", "json"])
+    assert r.exit_code == 0, r.output
+    rows = json.loads(r.stdout)
+    assert isinstance(rows, list) and rows
+    for row in rows:
+        assert set(row) == {"name", "modality", "label_policy", "parameters", "description"}
+        assert row["parameters"] is None or isinstance(row["parameters"], list)
+        for param in row["parameters"] or []:
+            assert set(param) == {"name", "kind", "low", "high", "choices"}
+    by_name = {row["name"]: row for row in rows}
+    assert by_name["mcar"]["modality"] == "tabular"
+    assert by_name["mcar"]["label_policy"] == "preserves"
+    assert by_name["mcar"]["description"].startswith("Missing completely at random")
+    assert by_name["mcar"]["parameters"] == [
+        {"name": "rate", "kind": "float", "low": 0.0, "high": 1.0, "choices": None}
+    ]
+    # Operators that need config report parameters as null, not a fake empty list.
+    assert by_name["affine_shift"]["parameters"] is None
+    # auto is JSON when piped (CliRunner).
+    assert json.loads(runner.invoke(app, ["operators"]).stdout)
+
+
+def test_operators_format_short_alias():
+    r = runner.invoke(app, ["operators", "-f", "json"])
+    assert r.exit_code == 0, r.output
+    rows = json.loads(r.stdout)
+    assert "mcar" in {row["name"] for row in rows}
+
+
+def test_operators_format_text():
+    r = runner.invoke(app, ["operators", "--format", "text"])
+    assert r.exit_code == 0, r.output
+    assert "mcar" in r.stdout
+    assert "(needs config)" in r.stdout
+
+
+def test_operators_invalid_format():
+    r = runner.invoke(app, ["operators", "--format", "yaml"])
+    assert r.exit_code == 2
+    assert "format must be auto, text or json" in r.output
+    assert "Traceback" not in r.output
+
+
 def test_replay_mismatch_exit_1(tmp_path):
     cfg = write(tmp_path)
     assert runner.invoke(app, ["run", str(cfg), "-q"]).exit_code == 0
